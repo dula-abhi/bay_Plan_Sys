@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bay Summary</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <header class="topbar">
+            <img class="logo-mark" src="logo/1/navbar.png" alt="Bay Summary logo">
+        <nav class="main-nav">
+            <button class="nav-link active" data-section="home-page">HOME</button>
+            <button class="nav-link" data-section="loading-page">LOADING</button>
+            <button class="nav-link" data-section="discharging-page">DISCHARGING</button>
+            <button class="nav-link" data-section="about-page">ABOUT US</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home-page" class="page active page-home">
+            <div class="hero-card">
+                <div class="hero-text-card">
+                    <h1>Welcome to Bay Summary</h1>
+                    <p>Fast, clean tools for port loading, discharge and container summary generation.</p>
+                </div>
+                <!--<div class="hero-image-card">
+                    <img class="hero-image" src="logo/image/5242746_1.0.jpg" alt="Bay Summary illustration" />
+                </div>-->
+            </div>
+            <div class="home-intro">
+                <h2>One place for bay plans, TEU summaries, TDR, XML and formats.</h2>
+                <p>Use the top navigation to access loading and discharging workflows, then generate or download reports in seconds.</p>
+            </div>
+            <div class="feature-section">
+                <h3>What makes Bay Summary better</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>Instant Planning</h4>
+                        <p>Generate bay plans and cargo summaries in seconds without any complex setup.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Browser-based</h4>
+                        <p>Everything runs locally in your browser, so your data stays private and fast.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Smart Exports</h4>
+                        <p>Download Excel, TXT, XML, and image outputs with a single click.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Clear Workflows</h4>
+                        <p>Loading, discharging, and reporting tools are separated into intuitive workflows.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="loading-page" class="page">
+            <div class="page-card">
+                <h2>Loading Page</h2>
+                <p>Select the tool you want to use for loading operations.</p>
+                <div class="card-grid">
+                    <button class="big-button" data-section="bayplan-page">BAY PLAN</button>
+                    <button class="big-button" data-section="teus-page">TEUE SUMMARY GENERATOR</button>
+                    <button class="big-button" data-section="loading-instructions-page">INSTRUCTION AND FORMATS</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="bayplan-page" class="page">
+            <div class="subpage-card">
+                <button class="back-button">Back to Previous Page</button>
+                <div class="page-section">
+                    <h2>Bay Plan</h2>
+                    <p>Upload your container manifest and generate a bay plan file quickly. Add PODs, set port timing, and download the finished plan in one streamlined workflow.</p>
+                    <div class="form-grid bayplan-form">
+                        <label>
+                            POL
+                            <select id="bayplanPol">
+                                <option value="CMB">CMB</option>
+                                <option value="DXB">DXB</option>
+                                <option value="SGP">SGP</option>
+                                <option value="MEL">MEL</option>
+                                <option value="FRA">FRA</option>
+                            </select>
+                        </label>
+                        <label>
+                            ETB
+                            <input id="bayplanEtb" type="datetime-local" />
+                        </label>
+                        <label class="wide-field">
+                            ETC
+                            <input id="bayplanEtc" type="datetime-local" />
+                        </label>
+                    </div>
+                </div>
+                <div class="page-section">
+                    <div class="pod-section">
+                        <div class="pod-title">POD(s)</div>
+                        <div id="podContainer" class="pod-list">
+                            <div class="pod-row">
+                                <select class="pod-select">
+                                    <option value="CMB">CMB</option>
+                                    <option value="DXB">DXB</option>
+                                    <option value="SGP">SGP</option>
+                                    <option value="MEL">MEL</option>
+                                    <option value="FRA">FRA</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="addPodBtn" class="small-button">+ Add POD</button>
+                    </div>
+                </div>
+                <div class="page-section">
+                    <div class="form-grid">
+                        <label class="wide-field">
+                            Upload Container List Excel
+                            <input id="bayplanFile" type="file" accept=".xlsx,.xls,.csv" />
+                        </label>
+                        <div class="button-row">
+                            <button id="downloadBayPlan" class="big-button disabled" disabled>Download</button>
+                        </div>
+                    </div>
+                </div>
+                <p class="status-text" id="bayplanStatus">Upload an Excel file and click Download to retrieve the same file.</p>
+            </div>
+        </section>
+
+        <section id="teus-page" class="page">
+            <div class="subpage-card">
+                <button class="back-button">Back to Previous Page</button>
+                <h2>Teus Summary Generator</h2>
+                <div class="form-grid">
+                    <label>
+                        Summary Type
+                        <select id="summaryType" onchange="reGenerateSummary();">
+                            <option value="TEUS_ONLY">TEUS Summary (Line - Total TEUs)</option>
+                            <option value="FULL_BREAKDOWN">Full Breakdown (20s | 40s | Cnts | TEUs)</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="form-grid time-grid">
+                    <div class="status-select">
+                        <label id="labelEta" for="etaInput">ETA CMB</label>
+                        <select id="statusEta" onchange="updateLabel('eta'); reGenerateSummary();">
+                            <option value="ETA">ETA</option>
+                            <option value="ARRIVED">ARRIVED</option>
+                        </select>
+                        <input type="text" id="etaInput" placeholder="DD.MM HHMM" />
+                    </div>
+                    <div class="status-select">
+                        <label id="labelEtb" for="etbInput">ETB CMB</label>
+                        <select id="statusEtb" onchange="updateLabel('etb'); reGenerateSummary();">
+                            <option value="ETB">ETB</option>
+                            <option value="BERTHED">BERTHED</option>
+                        </select>
+                        <input type="text" id="etbInput" placeholder="DD.MM HHMM" />
+                    </div>
+                    <div class="status-select">
+                        <label id="labelEtd" for="etdInput">ETD CMB</label>
+                        <select id="statusEtd" onchange="updateLabel('etd'); reGenerateSummary();">
+                            <option value="ETD">ETD</option>
+                            <option value="ETC">ETC</option>
+                            <option value="SAILED">SAILED</option>
+                        </select>
+                        <input type="text" id="etdInput" placeholder="DD.MM HHMM" />
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <label class="wide-field">
+                        Upload Cargo Manifest
+                        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" />
+                    </label>
+                </div>
+                <div class="output-wrapper">
+                    <div class="output-buttons">
+                        <button id="copyButton" class="small-button" style="display:none;">📋 Copy Summary</button>
+                        <button id="copyStructuredButton" class="small-button" style="display:none;">📊 Copy for Excel</button>
+                        <button id="exportExcelButton" class="small-button" style="display:none;">📁 Export to Excel</button>
+                        <button id="saveImageButton" class="small-button" style="display:none;">📸 Save as Image</button>
+                    </div>
+                    <div class="output-box" id="output">Upload an Excel/CSV file to see the sorted and calculated summary.</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="loading-instructions-page" class="page">
+            <div class="subpage-card">
+                <button class="back-button">Back to Previous Page</button>
+                <h2>Loading Instructions & Formats</h2>
+                <div class="card-grid full-width">
+                    <div class="format-card">
+                        <h3>Bay Plan</h3>
+                        <button class="big-button" onclick="downloadInstruction('bayplan');">Download Instruction PDF</button>
+                        <button class="big-button" onclick="downloadTemplate('bayplan');">Download Excel Format</button>
+                    </div>
+                    <div class="format-card">
+                        <h3>TEUE Summary</h3>
+                        <button class="big-button" onclick="downloadInstruction('teus');">Download Instruction PDF</button>
+                        <button class="big-button" onclick="downloadTemplate('teus');">Download Excel Format</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="discharging-page" class="page">
+            <div class="page-card">
+                <h2>Discharging Page</h2>
+                <p>Select the tool you want to use for discharging operations.</p>
+                <div class="card-grid">
+                    <button class="big-button" data-section="tdr-page">TDR GENERATOR</button>
+                    <button class="big-button" data-section="xml-page">XML GENERATOR</button>
+                    <button class="big-button" data-section="discharging-instructions-page">INSTRUCTION AND FORMATS</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tdr-page" class="page">
+            <div class="subpage-card">
+                <button class="back-button">Back to Previous Page</button>
+                <h2>TDR Generator</h2>
+                <div class="form-grid">
+                    <label class="wide-field">
+                        Choose Excel file
+                        <input id="tdrFile" type="file" accept=".xlsx,.xls,.csv" />
+                    </label>
+                    <div class="button-row">
+                        <button id="tdrConvert" class="big-button">Convert</button>
+                        <button id="tdrDownload" class="big-button disabled" disabled>Download .txt</button>
+                    </div>
+                </div>
+                <div id="tdrStatus" class="status-box">No file selected</div>
+                <label for="previewText">Preview</label>
+                <textarea id="previewText" readonly placeholder="Converted text will appear here"></textarea>
+            </div>
+        </section>
+
+        <section id="xml-page" class="page">
+            <div class="subpage-card">
+                <button class="back-button">Back to Previous Page</button>
+                <h2>XML Generator</h2>
+                <div class="form-grid">
+                    <label class="wide-field">
+                        Choose Excel file
+                        <input id="xmlFile" type="file" accept=".xlsx,.xls" />
+                    </label>
+                    <div class="button-row">
+                        <button id="xmlGenerate" class="big-button">Generate XML</button>
+                        <button id="xmlCopy" class="big-button">Copy XML</button>
+                    </div>
+                </div>
+                <div id="xmlMessage" class="status-box success"></div>
+                <div id="xmlErrors"></div>
+                <div id="xmlNotes"></div>
+                <div class="output-box xml-output">
+                    <textarea id="xmlOutput" readonly placeholder="Generated XML appears here"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <section id="discharging-instructions-page" class="page">
+            <div class="subpage-card">
+                <button class="back-button">Back to Previous Page</button>
+                <h2>Discharging Instructions & Formats</h2>
+                <div class="card-grid full-width">
+                    <div class="format-card">
+                        <h3>TDR Generator</h3>
+                        <button class="big-button" onclick="downloadInstruction('tdr');">Download Instruction PDF</button>
+                        <button class="big-button" onclick="downloadTemplate('tdr');">Download Excel Format</button>
+                    </div>
+                    <div class="format-card">
+                        <h3>XML Generator</h3>
+                        <button class="big-button" onclick="downloadInstruction('xml');">Download Instruction PDF</button>
+                        <button class="big-button" onclick="downloadTemplate('xml');">Download Excel Format</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about-page" class="page">
+            <div class="page-card about-card">
+                <div class="about-row">
+                    <div class="about-panel about-logo-panel">
+                        <img class="about-logo" src="logo/1/logo.png" alt="Bay Summary logo">
+                    </div>
+                    <div class="about-panel">
+                        <h2>About Us</h2>
+                        <p>Bay Summary is a browser-first cargo operations toolkit built to simplify loading, discharge, and reporting workflows. We help teams generate bay plans, TEU summaries, TDR files, and XML outputs faster with a polished, intuitive interface.</p>
+                    </div>
+                </div>
+                <div class="about-row">
+                    <div class="about-panel">
+                        <h3>Who we are</h3>
+                        <p>Bay Summary is a lightweight tool for port operations teams. It combines bay planning, cargo summaries, and export tools in a single browser-based app.</p>
+                    </div>
+                    <div class="about-panel">
+                        <h3>Our mission</h3>
+                        <p>To empower cargo and vessel planners with clear, fast tools that reduce manual work and help teams move from data to decisions with confidence.</p>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <h3>Contact Us</h3>
+                    <p>Send a message and we’ll respond as soon as possible.</p>
+                    <label>
+                        Name
+                        <input type="text" placeholder="Your name" />
+                    </label>
+                    <label>
+                        Email
+                        <input type="email" placeholder="Your email" />
+                    </label>
+                    <label>
+                        Message
+                        <textarea placeholder="Your message"></textarea>
+                    </label>
+                    <button class="big-button">Send Message</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js" defer></script>
+</body>
+</html>

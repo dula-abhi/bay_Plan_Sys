@@ -18,6 +18,11 @@
             <button class="nav-link" data-section="discharging-page">DISCHARGING</button>
             <button class="nav-link" data-section="about-page">ABOUT US</button>
         </nav>
+        <div class="nav-actions">
+            <button class="nav-link profile-button" data-section="login-page" aria-label="Profile" title="Login">
+                <svg viewBox="0 0 24 24" class="profile-icon" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>
+            </button>
+        </div>
     </header>
 
     <main>
@@ -34,6 +39,18 @@
             <div class="home-intro">
                 <h2>One place for bay plans, TEU summaries, TDR, XML and formats.</h2>
                 <p>Use the top navigation to access loading and discharging workflows, then generate or download reports in seconds.</p>
+            </div>
+            <div class="download-app-card glass-panel">
+                <div class="download-app-card-content">
+                    <div class="download-app-header">
+                        <span class="download-app-label">NaviPro Desktop</span>
+                        <h3>Download the full offline application</h3>
+                    </div>
+                    <p>Install the professional NaviPro desktop app for faster bay planning, advanced export workflows, and a polished port operations experience.</p>
+                    <div class="download-app-actions">
+                        <a href="#" class="big-button">Download NaviPro Desktop App</a>
+                    </div>
+                </div>
             </div>
             <div class="feature-section">
                 <h3>What makes Bay Summary better</h3>
@@ -64,8 +81,43 @@
                 <p>Select the tool you want to use for loading operations.</p>
                 <div class="card-grid">
                     <button class="big-button" data-section="bayplan-page">BAY PLAN</button>
-                    <button class="big-button" data-section="teus-page">TEUE SUMMARY GENERATOR</button>
+                    <button class="big-button" data-section="vesselbay-page">VESSEL BAY</button>
+                    <button class="big-button" data-section="teus-page">TEUS SUMMARY GENERATOR</button>
                     <button class="big-button" data-section="loading-instructions-page">INSTRUCTION AND FORMATS</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="vesselbay-page" class="page">
+            <div class="subpage-card glass-panel">
+                <button class="back-button">Back to Previous Page</button>
+                <div class="page-section">
+                    <h2>Vessel Bay</h2>
+                    <p>Generate vessel bay structures for the loading module with tier, row and bay numbering standards.</p>
+                    <div class="form-grid bay-input-grid">
+                        <label>
+                            Number of Bays
+                            <input id="inputBays" type="number" min="1" value="5" />
+                        </label>
+                        <label>
+                            Number of Rows
+                            <input id="inputRows" type="number" min="1" value="7" />
+                            <span id="rowValidation" class="validation-message"></span>
+                        </label>
+                        <label>
+                            Number of Tiers Under Deck
+                            <input id="inputUnderDeck" type="number" min="0" value="5" />
+                        </label>
+                        <label>
+                            Number of Tiers On Deck
+                            <input id="inputOnDeck" type="number" min="0" value="3" />
+                        </label>
+                        <button id="generateBayBtn" class="big-button">Generate</button>
+                    </div>
+                </div>
+                <div id="bayOutput" class="bay-output"></div>
+                <div class="button-row">
+                    <button id="saveBayButton" class="big-button" style="display:none;">Save Bay Plan</button>
                 </div>
             </div>
         </section>
@@ -80,11 +132,16 @@
                         <label>
                             POL
                             <select id="bayplanPol">
-                                <option value="CMB">CMB</option>
-                                <option value="DXB">DXB</option>
-                                <option value="SGP">SGP</option>
-                                <option value="MEL">MEL</option>
-                                <option value="FRA">FRA</option>
+                                <option value="CMB">LKCMB</option>
+                                <option value="LCH">THLCH</option>
+                                <option value="PKG">MYPKG</option>
+                                <option value="TUT">INTUT</option>
+                                <option value="NSA">INNSA</option>
+                                <option value="SIN">SGSIN</option>
+                                <option value="MLE">MVMLE</option>
+                                <option value="KHI">PKKHI</option>
+                                <option value="CGP">BDCGP</option>
+
                             </select>
                         </label>
                         <label>
@@ -103,11 +160,15 @@
                         <div id="podContainer" class="pod-list">
                             <div class="pod-row">
                                 <select class="pod-select">
-                                    <option value="CMB">CMB</option>
-                                    <option value="DXB">DXB</option>
-                                    <option value="SGP">SGP</option>
-                                    <option value="MEL">MEL</option>
-                                    <option value="FRA">FRA</option>
+                                    <option value="CMB">LKCMB</option>
+                                <option value="LCH">THLCH</option>
+                                <option value="PKG">MYPKG</option>
+                                <option value="TUT">INTUT</option>
+                                <option value="NSA">INNSA</option>
+                                <option value="SIN">SGSIN</option>
+                                <option value="MLE">MVMLE</option>
+                                <option value="KHI">PKKHI</option>
+                                <option value="CGP">BDCGP</option>
                                 </select>
                             </div>
                         </div>
@@ -280,6 +341,63 @@
             </div>
         </section>
 
+        <section id="login-page" class="page">
+            <div class="subpage-card glass-panel auth-page">
+                <button class="back-button">Back to Previous Page</button>
+                <div class="page-section auth-panel">
+                    <h2>Login</h2>
+                    <p class="form-description">Access your NaviPort account to manage vessel bay planning and cargo operations.</p>
+                    <form id="loginForm" class="auth-form">
+                        <label>
+                            Email Address
+                            <input type="email" id="loginEmail" placeholder="you@example.com" required />
+                        </label>
+                        <label>
+                            Password
+                            <input type="password" id="loginPassword" placeholder="Enter your password" required />
+                        </label>
+                        <button type="submit" class="big-button">Login</button>
+                        <button type="button" class="link-button forgot-link">Forgot Password?</button>
+                    </form>
+                    <p class="auth-footer-text">Don't have an account? <button type="button" class="link-button" data-section="signup-page">Sign Up</button></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="signup-page" class="page">
+            <div class="subpage-card glass-panel auth-page">
+                <button class="back-button">Back to Previous Page</button>
+                <div class="page-section auth-panel">
+                    <h2>Create Account</h2>
+                    <p class="form-description">Join NaviPort for smarter maritime operations and seamless vessel bay planning.</p>
+                    <form id="signupForm" class="auth-form">
+                        <label>
+                            Full Name
+                            <input type="text" id="signupName" placeholder="Full name" required />
+                        </label>
+                        <label>
+                            Email Address
+                            <input type="email" id="signupEmail" placeholder="you@example.com" required />
+                        </label>
+                        <label>
+                            Company Name
+                            <input type="text" id="signupCompany" placeholder="Company name" required />
+                        </label>
+                        <label>
+                            Password
+                            <input type="password" id="signupPassword" placeholder="Create a password" required />
+                        </label>
+                        <label>
+                            Confirm Password
+                            <input type="password" id="signupConfirmPassword" placeholder="Confirm password" required />
+                        </label>
+                        <button type="submit" class="big-button">Create Account</button>
+                    </form>
+                    <p class="auth-footer-text">Already have an account? <button type="button" class="link-button" data-section="login-page">Login</button></p>
+                </div>
+            </div>
+        </section>
+
         <section id="about-page" class="page">
             <div class="page-card about-card">
                 <div class="about-row">
@@ -321,6 +439,24 @@
             </div>
         </section>
     </main>
+
+    <footer class="footer glass-panel">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">NaviPort</div>
+                <div class="footer-description">Smart Maritime Operations Platform</div>
+            </div>
+            <div class="footer-text">Transforming Maritime Operations Through Artificial Intelligence</div>
+            <div class="social-links">
+                <a class="social-link" href="https://www.facebook.com" target="_blank" rel="noreferrer noopener" aria-label="Facebook">f</a>
+                <a class="social-link" href="https://www.linkedin.com" target="_blank" rel="noreferrer noopener" aria-label="LinkedIn">in</a>
+                <a class="social-link" href="https://www.instagram.com" target="_blank" rel="noreferrer noopener" aria-label="Instagram">📷</a>
+                <a class="social-link" href="https://twitter.com" target="_blank" rel="noreferrer noopener" aria-label="X">x</a>
+                <a class="social-link" href="https://www.youtube.com" target="_blank" rel="noreferrer noopener" aria-label="YouTube">▶</a>
+            </div>
+            <div class="footer-copy">© 2026 NaviPort. All Rights Reserved.</div>
+        </div>
+    </footer>
 
     <script src="script.js" defer></script>
 </body>

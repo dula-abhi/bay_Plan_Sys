@@ -14,6 +14,17 @@ const bayPlanState = {
 let currentData = null;
 let currentSummaryData = null;
 
+const inputBays = document.getElementById('inputBays');
+const inputRows = document.getElementById('inputRows');
+const inputUnderDeck = document.getElementById('inputUnderDeck');
+const inputOnDeck = document.getElementById('inputOnDeck');
+const rowValidation = document.getElementById('rowValidation');
+const generateBayBtn = document.getElementById('generateBayBtn');
+const bayOutput = document.getElementById('bayOutput');
+const saveBayButton = document.getElementById('saveBayButton');
+const loginForm = document.getElementById('loginForm');
+const signupForm = document.getElementById('signupForm');
+
 function showSection(sectionId, hideNav = false) {
     sections.forEach((section) => {
         section.classList.toggle('active', section.id === sectionId);
@@ -58,7 +69,7 @@ sectionButtons.forEach((button) => {
 backButtons.forEach((button) => {
     button.addEventListener('click', () => {
         const current = document.querySelector('.page.active');
-        if (current.id.startsWith('bayplan') || current.id === 'loading-instructions-page' || current.id === 'teus-page') {
+        if (current.id === 'vesselbay-page' || current.id.startsWith('bayplan') || current.id === 'loading-instructions-page' || current.id === 'teus-page') {
             showSection('loading-page', false);
         } else if (current.id.startsWith('tdr') || current.id.startsWith('xml') || current.id === 'discharging-instructions-page') {
             showSection('discharging-page', false);
@@ -80,11 +91,15 @@ function createPodRow(value = 'CMB') {
     row.className = 'pod-row';
     row.innerHTML = `
         <select class="pod-select">
-            <option value="CMB">CMB</option>
-            <option value="DXB">DXB</option>
-            <option value="SGP">SGP</option>
-            <option value="MEL">MEL</option>
-            <option value="FRA">FRA</option>
+            <option value="CMB">LKCMB</option>
+            <option value="LCH">THLCH</option>
+            <option value="PKG">MYPKG</option>
+            <option value="TUT">INTUT</option>
+            <option value="NSA">INNSA</option>
+            <option value="SIN">SGSIN</option>
+            <option value="MLE">MVMLE</option>
+            <option value="KHI">PKKHI</option>
+            <option value="CGP">BDCGP</option>
         </select>
         <button type="button" class="small-button remove-pod">×</button>
     `;
@@ -410,7 +425,190 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentSection) {
         updateBackButtonLabels(currentSection.id);
     }
+    if (generateBayBtn) {
+        generateBayBtn.addEventListener('click', generateBayStructures);
+    }
+    if (saveBayButton) {
+        saveBayButton.style.display = 'none';
+    }
+    if (inputRows) {
+        inputRows.addEventListener('input', () => {
+            const value = parseInt(inputRows.value || '0', 10);
+            if (!value || value % 2 !== 0) {
+                rowValidation.textContent = '';
+                return;
+            }
+            rowValidation.textContent = 'Number of Rows must be an odd number to support a center row (00).';
+        });
+    }
+    if (loginForm) {
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Login submitted.');
+        });
+    }
+    if (signupForm) {
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Sign up submitted.');
+        });
+    }
 });
+
+function padNumber(value) {
+    return String(value).padStart(2, '0');
+}
+
+function buildBayLabel(index) {
+    const bayIndex = index + 1;
+    const position = 1 + (bayIndex - 1) * 2;
+    if (bayIndex % 2 === 1) {
+        return `Bay ${bayIndex} (${padNumber(position)}/${padNumber(position + 1)})`;
+    }
+    return `Bay ${bayIndex} (${padNumber(position)})`;
+}
+
+function validateRowCount(rows) {
+    if (rows <= 0) {
+        return 'Row count must be greater than zero.';
+    }
+    if (rows % 2 === 0) {
+        return 'Number of Rows must be odd. Container row numbering requires a center row (00).';
+    }
+    return '';
+}
+
+function buildRowLabels(columns) {
+    if (columns <= 0) return [];
+    const labels = [];
+    const center = Math.floor(columns / 2);
+    for (let i = 0; i < columns; i += 1) {
+        if (i === center) {
+            labels.push('00');
+        } else if (i > center) {
+            labels.push(padNumber(4 * (i - center) - 2));
+        } else {
+            labels.push(padNumber(4 * (center - i)));
+        }
+    }
+    return labels;
+}
+
+function buildTierLabels(count, start, step = 2, reverse = false) {
+    const tiers = [];
+    for (let i = 0; i < count; i += 1) {
+        tiers.push(padNumber(start + i * step));
+    }
+    return reverse ? tiers.reverse() : tiers;
+}
+
+function createBayCard(index, columns, underDeck, onDeck) {
+    const card = document.createElement('div');
+    card.className = 'bay-card glass-panel';
+    card.innerHTML = `
+        <div class="bay-title">${buildBayLabel(index)}</div>
+    `;
+    const bayStructure = document.createElement('div');
+    bayStructure.className = 'bay-structure';
+
+    const structureContent = document.createElement('div');
+    structureContent.className = 'bay-structure-content';
+
+    const bayCells = document.createElement('div');
+    bayCells.className = 'bay-cells';
+
+    const totalColumns = columns + 1;
+    const gridTemplateColumns = `repeat(${totalColumns}, minmax(0, 1fr))`;
+
+    function createCell(text, className = 'bay-cell') {
+        const cell = document.createElement('div');
+        cell.className = className;
+        cell.textContent = text;
+        return cell;
+    }
+
+    function createSlotCell() {
+        const cell = document.createElement('div');
+        cell.className = 'bay-cell bay-slot';
+        cell.addEventListener('click', () => {
+            cell.classList.toggle('selected');
+        });
+        return cell;
+    }
+
+    function createRow(cells) {
+        const row = document.createElement('div');
+        row.className = 'bay-row';
+        row.style.gridTemplateColumns = gridTemplateColumns;
+        cells.forEach((cell) => row.appendChild(cell));
+        return row;
+    }
+
+    const rowNumbers = buildRowLabels(columns);
+    const headerCells = [createCell('', 'bay-cell bay-header-cell')];
+    rowNumbers.forEach((value) => headerCells.push(createCell(value, 'bay-cell row-number')));
+    bayCells.appendChild(createRow(headerCells));
+
+    const onDeckLabels = buildTierLabels(onDeck, 80, 2, true);
+    onDeckLabels.forEach((value) => {
+        const cells = [createCell(value, 'bay-cell tier-label')];
+        for (let i = 0; i < columns; i += 1) {
+            cells.push(createSlotCell());
+        }
+        bayCells.appendChild(createRow(cells));
+    });
+
+    if (onDeck > 0 && underDeck > 0) {
+        const separator = document.createElement('div');
+        separator.className = 'deck-separator';
+        separator.style.gridColumn = `1 / -1`;
+        bayCells.appendChild(separator);
+    }
+
+    const underDeckLabels = buildTierLabels(underDeck, 2, 2, true);
+    underDeckLabels.forEach((value) => {
+        const cells = [createCell(value, 'bay-cell tier-label')];
+        for (let i = 0; i < columns; i += 1) {
+            cells.push(createSlotCell());
+        }
+        bayCells.appendChild(createRow(cells));
+    });
+
+    structureContent.appendChild(bayCells);
+    bayStructure.appendChild(structureContent);
+    card.appendChild(bayStructure);
+    return card;
+}
+
+function generateBayStructures() {
+    const bays = Math.max(1, parseInt(inputBays?.value || '1', 10));
+    const rows = Math.max(1, parseInt(inputRows?.value || '1', 10));
+    const underDeck = Math.max(0, parseInt(inputUnderDeck?.value || '0', 10));
+    const onDeck = Math.max(0, parseInt(inputOnDeck?.value || '0', 10));
+    if (!bayOutput) return;
+
+    const rowError = validateRowCount(rows);
+    if (rowError) {
+        if (rowValidation) rowValidation.textContent = rowError;
+        bayOutput.innerHTML = '';
+        if (saveBayButton) saveBayButton.style.display = 'none';
+        return;
+    }
+    if (rowValidation) rowValidation.textContent = '';
+
+    bayOutput.innerHTML = '';
+    for (let i = 0; i < bays; i += 1) {
+        const card = createBayCard(i, rows, underDeck, onDeck);
+        bayOutput.appendChild(card);
+    }
+    if (bays === 0) {
+        bayOutput.textContent = 'Enter valid bay and tier values and click Generate.';
+        if (saveBayButton) saveBayButton.style.display = 'none';
+        return;
+    }
+    if (saveBayButton) saveBayButton.style.display = 'inline-flex';
+}
+
 
 // --- Instruction & templates ---
 function downloadInstruction(tool) {
